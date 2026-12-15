@@ -1,5 +1,7 @@
 name: build
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,9 +14,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
-      - run: unzip -q sgclient-source.zip
-      - run: cd sgclient && gradle build --no-daemon
+      - name: Unpack
+        run: unzip -oq sgclient-source.zip -d project
+      - name: Build
+        run: gradle build --no-daemon
+        working-directory: project
       - uses: actions/upload-artifact@v4
         with:
-          name: sgclient-jar
-          path: sgclient/build/libs/sgclient-0.1.0.jar
+          name: sgclient
+          path: project/build/libs/*.jar
